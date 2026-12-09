@@ -1,5 +1,5 @@
 {
-  "_ajuda": "Filtros dos alertas. 'all' vale para os dois; 'M' (homem) e 'F' (mulher) sobrescrevem. Campos: min_pct (desconto mínimo %), max_price (preço máximo em reais), sizes (só avisa se tiver algum destes tamanhos, ex: [\"M\",\"G\"]), include / exclude (palavras no nome). Vazio = sem filtro.",
+  "_ajuda": "Filtros dos alertas. 'all' vale para os dois; 'M' (homem) e 'F' (mulher) sobrescrevem. Campos: min_pct (desconto mínimo %), max_price (preço máximo em reais), sizes (só avisa se tiver algum destes tamanhos, ex: [\"M\",\"G\"]), include / exclude (palavras no nome), include_re (expressões regulares no nome minúsculo), stores (só essas lojas). Vazio = sem filtro.",
   "filters": {
     "all": {
       "min_pct": 0,
@@ -14,7 +14,23 @@
         "smartwatch"
       ]
     },
-    "M": {},
+    "M": {
+      "stores": [
+        "Zara",
+        "Bershka",
+        "Youcom"
+      ],
+      "include_re": [
+        "\\bregata",
+        "\\bcamiseta\\b.*(manga (comprida|longa)|canelad|estampad)",
+        "\\bjaqueta\\b.*(couro|poliuretano)",
+        "\\bsu[eé]ter",
+        "^(blus[aã]o (de )?)?moletom",
+        "\\bpolo\\b",
+        "\\bcamisa\\b.*(manga curta|boxy|bordad)",
+        "\\b(cal[cç]a|jeans|bermuda)\\b.*(baggy|bal[aã]o|balloon|barrel|wide|pantalona|prega|plissad|cargo|twisted|torcido)"
+      ]
+    },
     "F": {}
   }
 }

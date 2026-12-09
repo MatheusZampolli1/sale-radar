@@ -381,6 +381,10 @@ def youcom(g):
                     p["name"], round(price * 100), round(old * 100), YOU + link,
                     (p.get("images") or [None])[0],
                     color=((p.get("colors") or [{}])[0] or {}).get("label"))
+    if g == "M":        # a busca "masculino" traz peça feminina junto
+        for term in YOU_TERMS["F"]:
+            for p in you_search(term):
+                items.pop(p["productId"], None)
     return items, [], YOU + "/promocao-roupas-" + ("masculinas" if g == "M" else "femininas")
 
 
@@ -1212,7 +1216,10 @@ def basic_ok(i, flt):
     inc = [w.lower() for w in flt.get("include") or []]
     if inc and not any(w in name for w in inc):
         return False
-    return not any(w.lower() in name for w in flt.get("exclude") or [])
+    if any(w.lower() in name for w in flt.get("exclude") or []):
+        return False
+    rx = flt.get("include_re")
+    return not rx or any(re.search(r, name) for r in rx)
 
 
 def size_ok(i, wanted):
@@ -1331,6 +1338,9 @@ def main():
             continue
         if name.lower() in stores_skip:
             continue
+        allowed = get_filters(g).get("stores")
+        if allowed and name not in allowed:
+            continue
         selected.append((name, g, fn))
 
     locks = {name: threading.Lock() for name, _, _ in selected}   # mesma loja (M e F): uma de cada vez
@@ -1389,6 +1399,9 @@ def main():
 
     state["hm_checked"] = HM_CACHE
     state["status"] = {**state.get("status", {}), **status}
+    for name, g in STORES:                                 # loja fora do filtro não conta no resumo
+        if get_filters(g).get("stores") and name not in get_filters(g)["stores"]:
+            state["status"].pop(f"{name} {GENDERS[g]}", None)
     if full_run:
         check_watches(state, dry)                          # peças vigiadas pelo /vigiar
 
